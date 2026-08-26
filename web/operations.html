@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>BioGas 操作</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 0; background: #f2f5f8; color: #233; }
+header { background: #0e4d3a; color: #fff; padding: 14px 24px; }
+header a { color: #cde9dd; margin-right: 18px; text-decoration: none; }
+main { padding: 24px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+button { padding: 8px 14px; border: 0; border-radius: 6px; background: #0e4d3a; color: #fff; cursor: pointer; }
+input { padding: 6px 8px; border: 1px solid #b9c6cf; border-radius: 6px; }
+#result { margin-top: 16px; background: #fff; border-radius: 8px; padding: 12px; white-space: pre-wrap; min-height: 60px; }
+</style>
+</head>
+<body>
+<header><strong>BioGas 控制平台</strong><a href="/">总览</a><a href="/operations.html">操作</a><a href="/records.html">审计记录</a></header>
+<main>
+<h2>工艺操作</h2>
+<div class="row">
+  <button data-op="stir/start">启动搅拌</button>
+  <button data-op="stir/persist-mix">落盘搅拌状态</button>
+  <button data-op="stir/homogenize">混匀</button>
+  <button data-op="feed/start">进料</button>
+  <button data-op="feed/restart">重启后进料</button>
+  <button data-op="feed/alkali">加碱</button>
+  <button data-op="feed/close">关进料阀</button>
+</div>
+<div class="row">
+  <button data-op="heater/ramp">加热升温</button>
+  <button data-op="heater/reheat">再加热</button>
+  <button data-op="desul/verify">脱硫出口验证</button>
+  <button data-op="compress/start">启动压缩机</button>
+  <button data-op="compress/resume">压缩机恢复</button>
+  <button data-op="compress/ramp">升压</button>
+  <button data-op="compress/resume-ramp">重启后升压</button>
+  <button data-op="compress/stop">停压缩机</button>
+</div>
+<div class="row">
+  <button data-op="mem/valve">开产气阀</button>
+  <button data-op="gas/store">储气</button>
+  <button data-op="gas/release">释放进气闩锁</button>
+  <button data-op="digester/alarm">罐压告警</button>
+  <button data-op="digester/clear">告警复位</button>
+</div>
+<div class="row">
+  校准偏移 <input id="offset" type="number" step="0.01" value="0">
+  <button id="calibrate">重标定分析仪</button>
+  甲烷原始值 <input id="raw" type="number" step="0.01" value="0.5">
+  <button id="sample">采样分析</button>
+  <button id="reconcile">放散判定</button>
+  探头移动 <input id="zone" placeholder="zoneB">
+  <input id="sensor" placeholder="s2">
+  <button id="probe">移动探头</button>
+</div>
+<div id="result"></div>
+</main>
+<script>
+const result = document.getElementById('result');
+async function call(path, body) {
+  const res = await fetch('/api/' + path, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body || {})
+  });
+  result.textContent = path + ' => ' + await res.text();
+}
+document.querySelectorAll('button[data-op]').forEach(btn => {
+  btn.addEventListener('click', () => call(btn.dataset.op));
+});
+document.getElementById('calibrate').addEventListener('click', () => call('mem/calibrate', {offset: parseFloat(document.getElementById('offset').value)}));
+document.getElementById('sample').addEventListener('click', () => call('mem/sample', {raw: parseFloat(document.getElementById('raw').value)}));
+document.getElementById('reconcile').addEventListener('click', () => call('vent/reconcile', {raw: parseFloat(document.getElementById('raw').value)}));
+document.getElementById('probe').addEventListener('click', () => call('digester/probe', {zone: document.getElementById('zone').value, sensor: document.getElementById('sensor').value}));
+</script>
+</body>
+</html>
