@@ -1,0 +1,27 @@
+package event
+
+const (
+	TopicStirStart         = "stir.started"
+	TopicMixPersist        = "stir.mix.persisted"
+	TopicHomogenize        = "stir.homogenized"
+	TopicFeedStart         = "feed.started"
+	TopicFeedAlkali        = "feed.alkali.dosed"
+	TopicFeedValveClose    = "feed.valve.closed"
+	TopicHeatRamp          = "heat.ramped"
+	TopicHeatReheat        = "heat.reheated"
+	TopicHeatControl       = "heat.zone.controlled"
+	TopicProbeMove         = "digester.probe.moved"
+	TopicPressureAlarm     = "digester.pressure.alarm"
+	TopicAlarmClear        = "digester.pressure.clear"
+	TopicDesulVerify       = "desul.outlet.verified"
+	TopicCompressStart     = "compress.started"
+	TopicCompressResume    = "compress.resumed"
+	TopicCompressStop      = "compress.stopped"
+	TopicValveOpen         = "mem.valve.opened"
+	TopicPressureRamp      = "mem.pressure.ramped"
+	TopicAnalyzerCalibrate = "mem.analyzer.calibrated"
+	TopicFlareChange       = "vent.flare.changed"
+	TopicInletLatch        = "gas.inlet.latched"
+	TopicInletRelease      = "gas.inlet.released"
+	TopicGasStore          = "gas.stored"
+)
