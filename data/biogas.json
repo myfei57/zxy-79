@@ -1,0 +1,7 @@
+{
+  "listen_addr": "127.0.0.1:8080",
+  "data_dir": "data/runtime",
+  "tank_volume": 1200,
+  "methane_threshold": 0.55,
+  "feed_rate": 3.5
+}
