@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>BioGas 总览</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 0; background: #f2f5f8; color: #233; }
+header { background: #0e4d3a; color: #fff; padding: 14px 24px; }
+header a { color: #cde9dd; margin-right: 18px; text-decoration: none; }
+main { padding: 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.card { background: #fff; border-radius: 8px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.card h3 { margin: 0 0 8px; font-size: 15px; }
+.ok { color: #1a7f37; font-weight: bold; }
+.bad { color: #c62828; font-weight: bold; }
+</style>
+</head>
+<body>
+<header><strong>BioGas 控制平台</strong><a href="/">总览</a><a href="/operations.html">操作</a><a href="/records.html">审计记录</a></header>
+<main>
+<h2>实时状态</h2>
+<div id="grid" class="grid">加载中...</div>
+</main>
+<script>
+async function refresh() {
+  const res = await fetch('/api/state');
+  const state = await res.json();
+  const cards = [
+    ['搅拌', state.stir, ['running', 'mixed', 'persisted', 'homogenized']],
+    ['进料', state.feed, ['valve_open']],
+    ['加热', state.heat, ['ramping']],
+    ['厌氧罐', state.digester, ['alarm', 'latch_released']],
+    ['压缩机', state.compress, ['running']],
+    ['脱硫', state.desul, ['verified']],
+    ['膜提纯', state.mem, ['valve_open']],
+    ['放散', state.vent, ['flaring']],
+    ['储气', state.gas, ['inlet_open', 'pressure']]
+  ];
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  for (const [name, data, keys] of cards) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    let html = '<h3>' + name + '</h3>';
+    for (const key of keys) {
+      const value = data[key];
+      const cls = value === true ? 'ok' : (value === false ? 'bad' : '');
+      html += '<div>' + key + ': <span class="' + cls + '">' + value + '</span></div>';
+    }
+    card.innerHTML = html;
+    grid.appendChild(card);
+  }
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
